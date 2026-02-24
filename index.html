@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC • Футбольные карточки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a3b2e, #064e3b);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            width: 1300px;
+            height: 800px;
+            background: linear-gradient(145deg, #1e4b3e, #0f3b2f);
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 25px 50px -8px rgba(0,0,0,0.8), 0 0 0 3px #ffd700, 0 0 0 7px #0a3b2e;
+            border: 1px solid gold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ЗАГРУЗКА */
+        .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f3b2f, #1e4b3e);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .loading-logo {
+            font-size: 120px;
+            color: gold;
+            text-shadow: 0 10px 0 #7a4c1d, 0 20px 40px black;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .loading-bar-container {
+            width: 500px;
+            height: 30px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 60px;
+            border: 3px solid gold;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, gold, #fbbf24);
+            transition: width 0.3s;
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 28px;
+            font-weight: 900;
+            text-shadow: 0 3px 0 black, 0 0 20px gold;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 40px;
+            border-radius: 60px;
+            border: 2px solid gold;
+        }
+
+        /* ЭКРАН АВТОРИЗАЦИИ */
+        .auth-screen {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #1a3f34, #0e3228);
+            border-radius: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            border: 4px solid gold;
+            box-shadow: inset 0 0 30px #00000077;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .auth-screen h2 {
+            color: gold;
+            font-size: 56px;
+            text-shadow: 0 5px 0 #7a4c1d, 0 10px 20px black;
+            letter-spacing: 4px;
+        }
+
+        .auth-screen input {
+            width: 300px;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 60px;
+            background: #1d4e3d;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            outline: 3px solid transparent;
+            transition: 0.2s;
+            border: 2px solid gold;
+            text-align: center;
+        }
+
+        .auth-screen input::placeholder {
+            color: #a7f3d0;
+        }
+
+        .auth-screen input:focus {
+            outline: 3px solid gold;
+            background: #1d5e4a;
+        }
+
+        .auth-screen button {
+            width: 280px;
+            padding: 18px;
+            border: none;
+            border-radius: 60px;
+            background: linear-gradient(145deg, gold, #fbbf24);
+            color: #1e4b3e;
+            font-size: 28px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 0 #7a4c1d, 0 5px 30px gold;
+            border: 2px solid #ffeb99;
+        }
+
+        .auth-screen button:active {
+            transform: translateY(8px);
+            box-shadow: 0 2px 0 #7a4c1d;
+        }
+
+        /* ГЛАВНОЕ МЕНЮ */
+        .main-menu {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #1e4b3e, #0f3b2f);
+            border-radius: 35px;
+            position: relative;
+            display: none;
+            border: 4px solid gold;
+            box-shadow: inset 0 0 40px #00000088;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* Верхняя панель */
+        .top-panel {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 25px;
+            padding: 15px;
+            background: linear-gradient(180deg, #1d5e4a, #134335);
+            border-radius: 60px;
+            border: 3px solid gold;
+            margin-bottom: 20px;
+        }
+
+        .currency {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .gems {
+            background: #0e3228;
+            color: #7df0ff;
+            padding: 10px 30px;
+            border-radius: 60px;
+            border: 3px solid #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 0 10px cyan;
+            box-shadow: 0 0 25px #00ffff99;
+        }
+
+        .coins {
+            background: #0e3228;
+            color: gold;
+            padding: 10px 30px;
+            border-radius: 60px;
+            border: 3px solid gold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 0 10px gold;
+            box-shadow: 0 0 25px gold;
+        }
+
+        .nav-buttons {
+            position: absolute;
+            top: 120px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: #1d5e4a;
+            color: white;
+            padding: 18px 30px;
+            border-radius: 60px;
+            font-size: 24px;
+            font-weight: 900;
+            border: 3px solid gold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 20px gold;
+            min-width: 250px;
+            text-align: center;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+            background: #2a705b;
+            box-shadow: 0 0 40px gold;
+        }
+
+        .nav-btn.sell {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px #ff6b6b;
+        }
+
+        .nav-btn.shop {
+            border-color: #4ade80;
+            box-shadow: 0 0 20px #4ade80;
+        }
+
+        .promo-btn {
+            background: #8b5cf6;
+            border-color: #c4b5fd;
+            box-shadow: 0 0 20px #a78bfa;
+        }
+
+        .pack-section {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 50px;
+            z-index: 100;
+        }
+
+        .pack {
+            width: 220px;
+            height: 260px;
+            background: linear-gradient(145deg, #4b5565, #2d3748);
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 6px solid gold;
+            box-shadow: 0 20px 0 #5f3f1a, 0 30px 40px black;
+            color: white;
+            font-size: 24px;
+            font-weight: 900;
+            gap: 15px;
+        }
+
+        .pack:active {
+            transform: translateY(15px);
+            box-shadow: 0 5px 0 #5f3f1a, 0 20px 30px black;
+        }
+
+        .pack.ultra {
+            background: linear-gradient(145deg, #8b5cf6, #6d28d9);
+            border-color: #fbbf24;
+        }
+
+        .pack.weak {
+            background: linear-gradient(145deg, #4b5563, #1f2937);
+            border-color: #9ca3af;
+        }
+
+        .pack span {
+            background: #000000aa;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 20px;
+            border: 2px solid gold;
+        }
+
+        /* МОДАЛКА ПРОМОКОДОВ */
+        .promo-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            background: #0e3228;
+            border: 6px solid #8b5cf6;
+            border-radius: 60px;
+            padding: 30px;
+            color: white;
+            z-index: 600;
+            display: none;
+            text-align: center;
+        }
+
+        .promo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .promo-header h2 {
+            color: #c4b5fd;
+        }
+
+        .promo-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 24px;
+            text-align: center;
+            background: #1d5e4a;
+            border: 3px solid #8b5cf6;
+            border-radius: 60px;
+            color: white;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .promo-input:focus {
+            border-color: gold;
+        }
+
+        .promo-submit {
+            background: #8b5cf6;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 60px;
+            font-size: 24px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .promo-list {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .promo-item {
+            background: #1d5e4a;
+            padding: 10px;
+            border-radius: 30px;
+            margin: 5px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        /* МОДАЛКА КОЛЛЕКЦИИ */
+        .collection-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1100px;
+            height: 700px;
+            background: #0e3228;
+            border: 6px solid gold;
+            border-radius: 60px;
+            padding: 30px;
+            color: white;
+            z-index: 500;
+            display: none;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .collection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 36px;
+        }
+
+        .collection-stats {
+            background: #1d5e4a;
+            padding: 10px 30px;
+            border-radius: 60px;
+            border: 2px solid gold;
+        }
+
+        .close-btn {
+            background: #e94560;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: 900;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 10px;
+        }
+
+        /* МОДАЛКА ПРОДАЖИ */
+        .sell-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1100px;
+            height: 700px;
+            background: #0e3228;
+            border: 6px solid #ff6b6b;
+            border-radius: 60px;
+            padding: 30px;
+            color: white;
+            z-index: 500;
+            display: none;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .sell-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 36px;
+            color: #ff6b6b;
+        }
+
+        /* МОДАЛКА МАГАЗИНА */
+        .shop-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1100px;
+            height: 700px;
+            background: #0e3228;
+            border: 6px solid #4ade80;
+            border-radius: 60px;
+            padding: 30px;
+            color: white;
+            z-index: 500;
+            display: none;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 36px;
+            color: #4ade80;
+        }
+
+        /* КАРТОЧКА ИГРОКА - ТОЛЬКО ИЗОБРАЖЕНИЕ */
+        .player-card {
+            border: 4px solid gold;
+            border-radius: 30px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            min-height: 350px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transition: 0.2s;
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+        }
+
+        /* НИКАКОГО ТЕКСТА, ТОЛЬКО КАРТИНКА */
+        
+        /* Кнопка продажи поверх картинки */
+        .sell-overlay {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 900;
+            border: 2px solid white;
+            cursor: pointer;
+            margin-top: 10px;
+            text-align: center;
+            background: rgba(255,107,107,0.9);
+        }
+
+        .sell-overlay:hover {
+            background: #ff4444;
+        }
+
+        /* Кнопка покупки поверх картинки */
+        .buy-overlay {
+            background: #4ade80;
+            color: #0e3228;
+            padding: 10px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 900;
+            border: 2px solid gold;
+            cursor: pointer;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .buy-overlay:hover {
+            background: #22c55e;
+        }
+
+        /* АНИМАЦИЯ ВЫПАДЕНИЯ */
+        .pack-animation-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(15px);
+        }
+
+        .reveal-sequence {
+            position: relative;
+            width: 600px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .reveal-item {
+            position: absolute;
+            width: 500px;
+            height: 300px;
+            background: #1d5e4a;
+            border: 8px solid gold;
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 48px;
+            font-weight: 900;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .reveal-item.active {
+            opacity: 1;
+        }
+
+        .flash {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 2100;
+            transition: opacity 0.1s;
+        }
+
+        .flash-active {
+            animation: flashAnim 0.3s ease-out;
+        }
+
+        @keyframes flashAnim {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .reveal-timer {
+            color: white;
+            font-size: 24px;
+            margin-top: 30px;
+            background: #000000aa;
+            padding: 15px 40px;
+            border-radius: 60px;
+            border: 2px solid gold;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <!-- ЗАГРУЗКА -->
+        <div class="loading-screen" id="loadingScreen">
+            <div class="loading-logo">⚽</div>
+            <div class="loading-text" id="loadingText">ЗАГРУЗКА... 0%</div>
+            <div class="loading-bar-container">
+                <div class="loading-bar" id="loadingBar"></div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН АВТОРИЗАЦИИ -->
+        <div class="auth-screen" id="authScreen">
+            <h2>⚽ FC ⚽</h2>
+            <input type="text" id="loginInput" placeholder="ЛОГИН" value="player1">
+            <input type="password" id="passwordInput" placeholder="ПАРОЛЬ" value="123">
+            <button onclick="login()">ВОЙТИ</button>
+        </div>
+
+        <!-- ГЛАВНОЕ МЕНЮ -->
+        <div class="main-menu" id="mainMenu">
+            <!-- Верхняя панель -->
+            <div class="top-panel">
+                <div class="currency">
+                    <div class="gems">💎 <span id="gemsCount">2000</span></div>
+                    <div class="coins">🪙 <span id="coinsCount">5000000</span></div>
+                </div>
+            </div>
+
+            <!-- Кнопки навигации -->
+            <div class="nav-buttons">
+                <div class="nav-btn promo-btn" onclick="openPromo()">🎁 ПРОМОКОДЫ</div>
+                <div class="nav-btn" onclick="openCollection()">⚽ МОИ ФУТБОЛИСТЫ</div>
+                <div class="nav-btn sell" onclick="openSell()">💰 ПРОДАЖА</div>
+                <div class="nav-btn shop" onclick="openShop()">🛒 МАГАЗИН</div>
+            </div>
+
+            <!-- Паки -->
+            <div class="pack-section">
+                <div class="pack ultra" onclick="buyPack('ultra')">
+                    ⚡ ULTRA PACK<br>
+                    <span>3000 💎</span>
+                </div>
+                <div class="pack weak" onclick="buyPack('weak')">
+                    💨 WEAK PACK<br>
+                    <span>1000 💎</span>
+                </div>
+            </div>
+
+            <!-- МОДАЛКА ПРОМОКОДОВ -->
+            <div class="promo-modal" id="promoModal">
+                <div class="promo-header">
+                    <h2>🎁 ПРОМОКОДЫ</h2>
+                    <div class="close-btn" onclick="closePromo()">✕</div>
+                </div>
+                <input type="text" class="promo-input" id="promoInput" placeholder="ВВЕДИ ПРОМОКОД">
+                <button class="promo-submit" onclick="activatePromo()">АКТИВИРОВАТЬ</button>
+                <div class="promo-list" id="promoList"></div>
+            </div>
+
+            <!-- МОДАЛКА КОЛЛЕКЦИИ -->
+            <div class="collection-modal" id="collectionModal">
+                <div class="collection-header">
+                    <h2>⚽ МОИ ФУТБОЛИСТЫ</h2>
+                    <div class="collection-stats" id="collectionStats">0/15</div>
+                    <div class="close-btn" onclick="closeCollection()">✕ ЗАКРЫТЬ</div>
+                </div>
+                <div class="cards-grid" id="collectionGrid"></div>
+            </div>
+
+            <!-- МОДАЛКА ПРОДАЖИ -->
+            <div class="sell-modal" id="sellModal">
+                <div class="sell-header">
+                    <h2>💰 ПРОДАЖА ФУТБОЛИСТОВ</h2>
+                    <div class="close-btn" onclick="closeSell()">✕ ЗАКРЫТЬ</div>
+                </div>
+                <div class="cards-grid" id="sellGrid"></div>
+            </div>
+
+            <!-- МОДАЛКА МАГАЗИНА -->
+            <div class="shop-modal" id="shopModal">
+                <div class="shop-header">
+                    <h2>🛒 МАГАЗИН ФУТБОЛИСТОВ</h2>
+                    <div class="close-btn" onclick="closeShop()">✕ ЗАКРЫТЬ</div>
+                </div>
+                <div class="cards-grid" id="shopGrid"></div>
+            </div>
+
+            <!-- АНИМАЦИЯ ВЫПАДЕНИЯ -->
+            <div class="pack-animation-overlay" id="packAnimation">
+                <div class="reveal-sequence">
+                    <div class="reveal-item" id="revealCountry"></div>
+                    <div class="reveal-item" id="revealClub"></div>
+                    <div class="reveal-item" id="revealPosition"></div>
+                    <div class="reveal-item" id="revealPlayer"></div>
+                </div>
+                <div class="flash" id="flash"></div>
+                <div class="reveal-timer" id="revealTimer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ВСЕ ССЫЛКИ НА КАРТИНКИ ====================
+        const images = {
+            loading: 'https://lh3.googleusercontent.com/d/1FZqKqHyHP7AYKz3MZdoyvUkA4EXU_R5u',
+            
+            ronaldo118: 'https://lh3.googleusercontent.com/d/1k3N9nzfJDkc0JWBeoOtp5fsZo34Hfz22',
+            haaland86: 'https://lh3.googleusercontent.com/d/1yQdud0lLLTTojK8Pi51hAgi3BR00xlHL',
+            haaland106: 'https://lh3.googleusercontent.com/d/1NcN2KDdumkndexKfRSga_pRksnm4dPsl',
+            yashin119: 'https://lh3.googleusercontent.com/d/1ZYlk3wCtq-sadHNWOdMWyG9Vti6v8oKB',
+            vitihnia101: 'https://lh3.googleusercontent.com/d/1nGbgoGxZVUCx0boj-y6yA1F6QRynBMom',
+            iniesta: 'https://lh3.googleusercontent.com/d/1j4awIrGxnmCGhcpdgKbmgT_02vPwW5Tm',
+            vandijk110: 'https://lh3.googleusercontent.com/d/1EQclEsA34D5N6-kgfsp2chd0-rzK8dhX',
+            eusebio116: 'https://lh3.googleusercontent.com/d/1XVcyNocEme2ytTI9jPgyKdEa6xrVSFpn',
+            eusebio112: 'https://lh3.googleusercontent.com/d/1_2h0XGE1iSlFiWWsaRUI4IvFIO4nl0V8',
+            donnarumma115: 'https://lh3.googleusercontent.com/d/1_3nN11xMONEXZNKNb29VgrFJKtUhgrpZ',
+            donnarumma111: 'https://lh3.googleusercontent.com/d/1iqpoxCdkbkxwq8KtdjUwjKZRXmeqTme7',
+            rcarlos118: 'https://lh3.googleusercontent.com/d/1yIMmJP5eIjApKnRUQdjBm0JKshpcFjua',
+            messi122: 'https://lh3.googleusercontent.com/d/14BRTR4zTtTMCr42Vhw5OdvWHUx7KvYch',
+            messi89: 'https://lh3.googleusercontent.com/d/1LGkJ2Eyyo6fZgK1mGXdwiRZgwFmf96SP',
+            pele: 'https://lh3.googleusercontent.com/d/1uApAzFPOi9CWAez16BDtIdb-IQPuVL4d',
+            
+            flagPortugal: 'https://lh3.googleusercontent.com/d/1ZJRAhJorDz67HDkcjexkV2t2Sf5wz8UJ',
+            flagArgentina: 'https://lh3.googleusercontent.com/d/1imAC4fPoWDsyOXkNmZ5TOYSnkQWauLxh',
+            flagItaly: 'https://lh3.googleusercontent.com/d/1oKEKEKdVrLJh5ziI9VFoOoLCkatT0yNl',
+            flagNorway: 'https://lh3.googleusercontent.com/d/1hQFwE2mm4Gr1aje_x7IxCWmh4wNlQqCd',
+            flagNetherlands: 'https://lh3.googleusercontent.com/d/1wifTWbZcFQ5jMek1LWBZ8VpIPUoJ6Gt4',
+            flagUSSR: 'https://lh3.googleusercontent.com/d/1TTG6gqnzDtAAzO_JIc7M26-nT_QdQZkO',
+            flagBrazil: 'https://lh3.googleusercontent.com/d/1-Obo9DmkP5sWU5ZBIdNezWUL2aebDeQc',
+            flagSpain: 'https://lh3.googleusercontent.com/d/1IC0eYRmgZuMtKfOADbFrm4ktpOk4IaK1',
+            
+            clubPSG: 'https://lh3.googleusercontent.com/d/1yCRrfU7xrHDbkJEd4pjfGO3ma3kLCtqO',
+            clubInterMiami: 'https://lh3.googleusercontent.com/d/1f1Hi681UUDRceg529yr-mLRLnYJP2jmj',
+            clubManCity: 'https://lh3.googleusercontent.com/d/1JObUiYXYcg12TnysCLdzISqzCVB5DbUI',
+            clubLiverpool: 'https://lh3.googleusercontent.com/d/1BiR7uPZVoi-yIdNter209P_2kissu_xz',
+            clubBarcelona: 'https://lh3.googleusercontent.com/d/1YfEJ4OYop15rR5rrfPK7lQ5eVGYjCSjr',
+            clubIcon: 'https://lh3.googleusercontent.com/d/1OGN5SPueMYxQZcqziQamZOuv-qS-ESGa',
+            clubManUtd: 'https://lh3.googleusercontent.com/d/1_hNWk3wxF7LWxEJMkLCACXAIG2Kw1Q7f'
+        };
+
+        // ==================== ДАННЫЕ ФУТБОЛИСТОВ ====================
+        const players = [
+            { name: 'C.Ronaldo', rating: 118, country: 'Португалия', club: 'МЮ', position: 'Нап', countryFlag: images.flagPortugal, clubLogo: images.clubManUtd, image: images.ronaldo118, price: 4850000000 },
+            { name: 'E.Haaland', rating: 89, country: 'Норвегия', club: 'МС', position: 'Нап', countryFlag: images.flagNorway, clubLogo: images.clubManCity, image: images.haaland86, price: 150000000 },
+            { name: 'E.Haaland', rating: 106, country: 'Норвегия', club: 'МС', position: 'Нап', countryFlag: images.flagNorway, clubLogo: images.clubManCity, image: images.haaland106, price: 350000000 },
+            { name: 'L.Yashin', rating: 119, country: 'СССР', club: 'Икона', position: 'Врт', countryFlag: images.flagUSSR, clubLogo: images.clubIcon, image: images.yashin119, price: 8000000000 },
+            { name: 'F.Vitihnia', rating: 101, country: 'Португалия', club: 'ПСЖ', position: 'Цоп', countryFlag: images.flagPortugal, clubLogo: images.clubPSG, image: images.vitihnia101, price: 215000000 },
+            { name: 'Iniesta', rating: 109, country: 'Испания', club: 'Икона', position: 'Цп', countryFlag: images.flagSpain, clubLogo: images.clubIcon, image: images.iniesta, price: 1000000000 },
+            { name: 'Van Dijk', rating: 110, country: 'Нидерланды', club: 'Ливерпуль', position: 'Цз', countryFlag: images.flagNetherlands, clubLogo: images.clubLiverpool, image: images.vandijk110, price: 1750000000 },
+            { name: 'Eusebio', rating: 116, country: 'Португалия', club: 'Икона', position: 'Цфд', countryFlag: images.flagPortugal, clubLogo: images.clubIcon, image: images.eusebio116, price: 6245000000 },
+            { name: 'Eusebio', rating: 112, country: 'Португалия', club: 'Икона', position: 'Цфд', countryFlag: images.flagPortugal, clubLogo: images.clubIcon, image: images.eusebio112, price: 3250000000 },
+            { name: 'Donnarumma', rating: 115, country: 'Италия', club: 'ПСЖ', position: 'Врт', countryFlag: images.flagItaly, clubLogo: images.clubPSG, image: images.donnarumma115, price: 1750000000 },
+            { name: 'Donnarumma', rating: 111, country: 'Италия', club: 'ПСЖ', position: 'Врт', countryFlag: images.flagItaly, clubLogo: images.clubPSG, image: images.donnarumma111, price: 650000000 },
+            { name: 'R.Carlos', rating: 118, country: 'Бразилия', club: 'Икона', position: 'Пз', countryFlag: images.flagBrazil, clubLogo: images.clubIcon, image: images.rcarlos118, price: 14000000000 },
+            { name: 'L.Messi', rating: 122, country: 'Аргентина', club: 'Барса', position: 'Пв', countryFlag: images.flagArgentina, clubLogo: images.clubBarcelona, image: images.messi122, price: 30000000000 },
+            { name: 'L.Messi', rating: 89, country: 'Аргентина', club: 'Интер М', position: 'Пв', countryFlag: images.flagArgentina, clubLogo: images.clubInterMiami, image: images.messi89, price: 250000000 },
+            { name: 'Pelé', rating: 125, country: 'Бразилия', club: 'Икона', position: 'Цфд', countryFlag: images.flagBrazil, clubLogo: images.clubIcon, image: images.pele, price: 100000000000 }
+        ];
+
+        // ==================== ПРОМОКОДЫ ====================
+        const promoCodes1500 = [
+            'GEMS-1500-HAPPY', '1K5CRYSTAL-FUN', 'WELCOME-1500-GIFT', 'LUCKY-15O0-ROCK',
+            'DAILY-REWARD-15', 'GEMS4U-1500-NOW', 'TAKE-15HND-GEMS', 'BOOST-1500-ENERGY',
+            'SECRET-1500-BOX', 'FESTIVAL-15-GEMS', '1500PRIDE-GEMS', 'SUMMER-15OO-GIFT',
+            'VIP-1500-BONUS', 'GAMER-15-HUNDRED', 'CRYSTAL-1500-KIT', 'LETSGO-1500-4FUN',
+            'RICH-1500-NOW', 'DAILY-15HUN-DRED', 'START-1500-PACK', 'MAGIC-15H-GEMS'
+        ];
+
+        const promoCodes10000 = [
+            '10K-GEMS-HUGE-PACK', 'LEGEND-10K-2024-GIFT', 'TOP-10THND-GEMS-NOW', 'BDAY-10K-CRYSTAL',
+            'BONUS-10K-MEGA-BOX', 'GEMS-10K-XMAS-NEW', 'WELCOME-10K-VIP-24', 'FREEGEMS-10K-NOW',
+            'ELITE-10K-1500-EXTRA', 'SECRET-10K-UNLOCK', '10THND-SPECIAL-OFFER', 'SUMMER-END-10K-GIFT',
+            'GAMING-10K-LEGEND', '10000-GEMS-BIG-BAG', 'FEST-10K-GEMS-2025', 'CRYSTAL-10K-FLASH',
+            'LUCKY-10K-DRAW-24', 'BATTLE-10K-PASS-4U', 'ARENA-10K-GEMS-IN', 'ULTRA-10K-GIFT-SET',
+            '10K-PROMO-CODE-99', 'GEMS-OF-10K-KINGS', 'POWER-10K-UNLOCK', 'MYSTERY-10K-CHEST',
+            'RAINBOW-10K-GEMS', 'SKY-10K-BONUS-UP', 'GOLDEN-10K-EGG-HIT', 'EASY-10K-GEMS-GO',
+            '10K-RICH-QUICK-NOW', 'DAILY-10K-LOGIN-24', 'MASTER-10K-EDITION', 'COSMIC-10K-GEMS-4U',
+            'WINTER-10K-GIFT-24', 'FALL-10K-LEAF-GEM', '10K-GEMS-4EVER-NOW', 'HAPPY-10K-MOMENT',
+            'SUPER-10K-HERO-UP', 'MEGA-10K-START-24', 'NIGHT-10K-OWL-GEM', '10K-MORNING-DEW-VIP',
+            'MAGIC-10K-SPELL-4U', 'GIANT-10K-BUNDLE', '10K-GEMS-N-STUFF', 'LEGACY-10K-STONES',
+            'CRYSTAL-10K-CAVE', 'DEEP-10K-MINE-GO', 'SPACE-10K-ROCK-24', '10K-VICTORY-ROYAL',
+            'CHAMP-10K-LEAGUE', '10K-EPIC-GEMS-SGG'
+        ];
+
+        // Шансы для Ultra Pack
+        const ultraChances = [
+            { player: players[0], chance: 1 },
+            { player: players[1], chance: 35 },
+            { player: players[2], chance: 20 },
+            { player: players[3], chance: 0.1 },
+            { player: players[4], chance: 11 },
+            { player: players[5], chance: 6 },
+            { player: players[6], chance: 4.5 },
+            { player: players[7], chance: 1.5 },
+            { player: players[8], chance: 3.5 },
+            { player: players[9], chance: 1.5 },
+            { player: players[10], chance: 6 },
+            { player: players[11], chance: 1.5 },
+            { player: players[12], chance: 0.01 },
+            { player: players[13], chance: 15 },
+            { player: players[14], chance: 0.001 }
+        ];
+
+        const weakChances = [
+            { player: players[0], chance: 0.5 },
+            { player: players[1], chance: 25 },
+            { player: players[2], chance: 15 },
+            { player: players[3], chance: 0.01 },
+            { player: players[4], chance: 7 },
+            { player: players[5], chance: 3 },
+            { player: players[6], chance: 2.5 },
+            { player: players[7], chance: 0.8 },
+            { player: players[8], chance: 1.5 },
+            { player: players[9], chance: 0.5 },
+            { player: players[10], chance: 3.5 },
+            { player: players[11], chance: 0.8 },
+            { player: players[12], chance: 0.001 },
+            { player: players[13], chance: 10 },
+            { player: players[14], chance: 0.0001 }
+        ];
+
+        // ==================== СОСТОЯНИЕ ИГРОКА ====================
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('fcGame')) || {};
+        let myCards = [];
+
+        let pulledPlayer = null;
+        let pulledGems = 0;
+        let pulledCoins = 0;
+
+        // ==================== ЗАГРУЗКА ====================
+        function startLoading() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            const authScreen = document.getElementById('authScreen');
+            const loadingBar = document.getElementById('loadingBar');
+            const loadingText = document.getElementById('loadingText');
+            
+            const times = [7, 8, 9, 10, 11];
+            const loadTime = times[Math.floor(Math.random() * times.length)];
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 1;
+                loadingBar.style.width = progress + '%';
+                loadingText.innerText = `ЗАГРУЗКА... ${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                        authScreen.style.display = 'flex';
+                    }, 500);
+                }
+            }, (loadTime * 1000) / 100);
+        }
+
+        // ==================== АВТОРИЗАЦИЯ ====================
+        function login() {
+            const login = document.getElementById('loginInput').value.trim();
+            const pass = document.getElementById('passwordInput').value.trim();
+            
+            if (!login || !pass) return alert('Введите логин и пароль');
+
+            if (!users[login]) {
+                users[login] = {
+                    password: pass,
+                    gems: 2000,
+                    coins: 5000000,
+                    cards: [],
+                    usedPromos: []
+                };
+            } else if (users[login].password !== pass) {
+                return alert('Неверный пароль');
+            }
+
+            currentUser = login;
+            myCards = users[login].cards || [];
+            if (!users[login].usedPromos) users[login].usedPromos = [];
+            
+            localStorage.setItem('fcGame', JSON.stringify(users));
+            
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'block';
+            
+            updateCurrency();
+            updatePromoList();
+        }
+
+        function saveUserData() {
+            const user = users[currentUser];
+            user.gems = parseInt(document.getElementById('gemsCount').innerText);
+            user.coins = parseInt(document.getElementById('coinsCount').innerText);
+            user.cards = myCards;
+            localStorage.setItem('fcGame', JSON.stringify(users));
+        }
+
+        function updateCurrency() {
+            document.getElementById('gemsCount').innerText = users[currentUser].gems;
+            document.getElementById('coinsCount').innerText = users[currentUser].coins;
+        }
+
+        // ==================== ПРОМОКОДЫ ====================
+        function openPromo() {
+            document.getElementById('promoModal').style.display = 'block';
+        }
+
+        function closePromo() {
+            document.getElementById('promoModal').style.display = 'none';
+        }
+
+        function updatePromoList() {
+            const list = document.getElementById('promoList');
+            const used = users[currentUser]?.usedPromos || [];
+            list.innerHTML = '<h3>🎁 Доступные промокоды:</h3>';
+            
+            const allPromos = [...promoCodes1500, ...promoCodes10000];
+            allPromos.forEach(promo => {
+                if (!used.includes(promo)) {
+                    const div = document.createElement('div');
+                    div.className = 'promo-item';
+                    div.textContent = promo;
+                    list.appendChild(div);
+                }
+            });
+        }
+
+        function activatePromo() {
+            const input = document.getElementById('promoInput').value.trim().toUpperCase();
+            const used = users[currentUser].usedPromos || [];
+            
+            if (used.includes(input)) {
+                alert('Этот промокод уже использован!');
+                return;
+            }
+            
+            if (promoCodes1500.includes(input)) {
+                users[currentUser].gems += 1500;
+                users[currentUser].usedPromos.push(input);
+                document.getElementById('gemsCount').innerText = users[currentUser].gems;
+                alert('Промокод активирован! +1500 самоцветов');
+                saveUserData();
+                updatePromoList();
+            } else if (promoCodes10000.includes(input)) {
+                users[currentUser].gems += 10000;
+                users[currentUser].usedPromos.push(input);
+                document.getElementById('gemsCount').innerText = users[currentUser].gems;
+                alert('Промокод активирован! +10000 самоцветов');
+                saveUserData();
+                updatePromoList();
+            } else {
+                alert('Неверный промокод!');
+            }
+            
+            document.getElementById('promoInput').value = '';
+        }
+
+        // ==================== ПОКУПКА ПАКОВ ====================
+        function buyPack(type) {
+            const gems = parseInt(document.getElementById('gemsCount').innerText);
+            const cost = type === 'ultra' ? 3000 : 1000;
+            
+            if (gems < cost) {
+                alert('Недостаточно самоцветов!');
+                return;
+            }
+            
+            document.getElementById('gemsCount').innerText = gems - cost;
+            
+            const chances = type === 'ultra' ? ultraChances : weakChances;
+            
+            const rand = Math.random() * 100;
+            let cumulative = 0;
+            pulledPlayer = null;
+            
+            for (let item of chances) {
+                cumulative += item.chance;
+                if (rand < cumulative) {
+                    pulledPlayer = item.player;
+                    break;
+                }
+            }
+            
+            pulledGems = Math.floor(Math.random() * 201) + 150;
+            pulledCoins = Math.random() < 0.5 ? 25000000 : 0;
+            
+            startPackAnimation();
+        }
+
+        // ==================== НОВАЯ АНИМАЦИЯ ВЫПАДЕНИЯ ====================
+        function startPackAnimation() {
+            const overlay = document.getElementById('packAnimation');
+            const country = document.getElementById('revealCountry');
+            const club = document.getElementById('revealClub');
+            const position = document.getElementById('revealPosition');
+            const player = document.getElementById('revealPlayer');
+            const flash = document.getElementById('flash');
+            const timer = document.getElementById('revealTimer');
+            
+            overlay.style.display = 'flex';
+            
+            // Скрываем все элементы
+            country.style.opacity = '0';
+            club.style.opacity = '0';
+            position.style.opacity = '0';
+            player.style.opacity = '0';
+            
+            // Устанавливаем изображения
+            country.style.backgroundImage = `url('${pulledPlayer.countryFlag}')`;
+            club.style.backgroundImage = `url('${pulledPlayer.clubLogo}')`;
+            position.innerHTML = `<span style="font-size:60px;">⚽</span><br>${pulledPlayer.position}`;
+            position.style.backgroundImage = 'none';
+            player.style.backgroundImage = `url('${pulledPlayer.image}')`;
+            player.innerHTML = ''; // Убрал текст, только картинка
+            
+            timer.innerText = '⚽⚽⚽';
+            
+            setTimeout(() => {
+                country.style.opacity = '1';
+                timer.innerText = '🌍 СТРАНА';
+            }, 100);
+            
+            setTimeout(() => {
+                country.style.opacity = '0';
+                club.style.opacity = '1';
+                timer.innerText = '🏟️ КЛУБ';
+            }, 1100);
+            
+            setTimeout(() => {
+                club.style.opacity = '0';
+                position.style.opacity = '1';
+                timer.innerText = '⚽ ПОЗИЦИЯ';
+            }, 2100);
+            
+            setTimeout(() => {
+                position.style.opacity = '0';
+                flash.classList.add('flash-active');
+                timer.innerText = '💫 ВСПЫШКА';
+                
+                setTimeout(() => {
+                    flash.classList.remove('flash-active');
+                    player.style.opacity = '1';
+                    timer.innerText = '🎉 ИГРОК!';
+                    
+                    setTimeout(() => {
+                        myCards.push(pulledPlayer);
+                        
+                        let rewards = `+${pulledGems} 💎`;
+                        if (pulledCoins > 0) {
+                            rewards += ` +${pulledCoins.toLocaleString()} 🪙`;
+                            document.getElementById('coinsCount').innerText = parseInt(document.getElementById('coinsCount').innerText) + pulledCoins;
+                        }
+                        
+                        document.getElementById('gemsCount').innerText = parseInt(document.getElementById('gemsCount').innerText) + pulledGems;
+                        
+                        alert(`Вы получили: ${pulledPlayer.name} ${pulledPlayer.rating}\n${rewards}`);
+                        
+                        overlay.style.display = 'none';
+                        saveUserData();
+                    }, 1500);
+                    
+                }, 100);
+            }, 3100);
+        }
+
+        // ==================== КОЛЛЕКЦИЯ (ТОЛЬКО КАРТИНКИ) ====================
+        function openCollection() {
+            const modal = document.getElementById('collectionModal');
+            const grid = document.getElementById('collectionGrid');
+            const stats = document.getElementById('collectionStats');
+            
+            grid.innerHTML = '';
+            
+            const counts = {};
+            myCards.forEach(card => {
+                const key = `${card.name}_${card.rating}`;
+                counts[key] = (counts[key] || 0) + 1;
+            });
+            
+            const uniqueCards = [];
+            myCards.forEach(card => {
+                const key = `${card.name}_${card.rating}`;
+                if (!uniqueCards.find(c => `${c.name}_${c.rating}` === key)) {
+                    uniqueCards.push(card);
+                }
+            });
+            
+            stats.innerText = `${uniqueCards.length}/${players.length}`;
+            
+            uniqueCards.forEach(card => {
+                const key = `${card.name}_${card.rating}`;
+                const count = counts[key];
+                
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'player-card';
+                cardDiv.style.backgroundImage = `url('${card.image}')`;
+                
+                // БЕЗ ТЕКСТА - только картинка
+                // Если есть дубликаты, показываем только цифру
+                if (count > 1) {
+                    const countDiv = document.createElement('div');
+                    countDiv.style.position = 'absolute';
+                    countDiv.style.top = '10px';
+                    countDiv.style.right = '10px';
+                    countDiv.style.background = 'gold';
+                    countDiv.style.color = 'black';
+                    countDiv.style.padding = '5px 15px';
+                    countDiv.style.borderRadius = '30px';
+                    countDiv.style.fontWeight = '900';
+                    countDiv.style.fontSize = '18px';
+                    countDiv.textContent = `x${count}`;
+                    cardDiv.appendChild(countDiv);
+                }
+                
+                grid.appendChild(cardDiv);
+            });
+            
+            modal.style.display = 'block';
+        }
+
+        function closeCollection() {
+            document.getElementById('collectionModal').style.display = 'none';
+        }
+
+        // ==================== ПРОДАЖА ====================
+        function openSell() {
+            const modal = document.getElementById('sellModal');
+            const grid = document.getElementById('sellGrid');
+            
+            grid.innerHTML = '';
+            
+            myCards.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'player-card';
+                cardDiv.style.backgroundImage = `url('${card.image}')`;
+                
+                // Кнопка продажи поверх картинки
+                const sellBtn = document.createElement('div');
+                sellBtn.className = 'sell-overlay';
+                sellBtn.textContent = `💰 ПРОДАТЬ ЗА ${(card.price / 1000000).toFixed(1)}М`;
+                sellBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    sellCard(index);
+                };
+                
+                cardDiv.appendChild(sellBtn);
+                grid.appendChild(cardDiv);
+            });
+            
+            modal.style.display = 'block';
+        }
+
+        function closeSell() {
+            document.getElementById('sellModal').style.display = 'none';
+        }
+
+        function sellCard(index) {
+            const card = myCards[index];
+            const price = card.price;
+            
+            if (confirm(`Продать ${card.name} ${card.rating} за ${(price / 1000000).toFixed(1)}M монет?`)) {
+                myCards.splice(index, 1);
+                document.getElementById('coinsCount').innerText = parseInt(document.getElementById('coinsCount').innerText) + price;
+                saveUserData();
+                openSell();
+            }
+        }
+
+        // ==================== МАГАЗИН ====================
+        function openShop() {
+            const modal = document.getElementById('shopModal');
+            const grid = document.getElementById('shopGrid');
+            
+            grid.innerHTML = '';
+            
+            players.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'player-card';
+                cardDiv.style.backgroundImage = `url('${card.image}')`;
+                
+                // Кнопка покупки поверх картинки
+                const buyBtn = document.createElement('div');
+                buyBtn.className = 'buy-overlay';
+                buyBtn.textContent = `🛒 КУПИТЬ ЗА ${(card.price / 1000000).toFixed(1)}М`;
+                buyBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    buyFromShop(index);
+                };
+                
+                cardDiv.appendChild(buyBtn);
+                grid.appendChild(cardDiv);
+            });
+            
+            modal.style.display = 'block';
+        }
+
+        function closeShop() {
+            document.getElementById('shopModal').style.display = 'none';
+        }
+
+        function buyFromShop(index) {
+            const card = players[index];
+            const price = card.price;
+            const currentCoins = parseInt(document.getElementById('coinsCount').innerText);
+            
+            if (currentCoins < price) {
+                alert('Недостаточно монет!');
+                return;
+            }
+            
+            if (confirm(`Купить ${card.name} ${card.rating} за ${(price / 1000000).toFixed(1)}M монет?`)) {
+                myCards.push(card);
+                document.getElementById('coinsCount').innerText = currentCoins - price;
+                saveUserData();
+                alert(`Поздравляем! Вы купили ${card.name} ${card.rating}!`);
+            }
+        }
+
+        // ==================== ЗАПУСК ====================
+        window.onload = startLoading;
+    </script>
+</body>
+</html>
